@@ -1,0 +1,245 @@
+PARSER_BEGIN(Lovelace)
+import java.io.*;
+public class Lovelace {
+
+  public static void main(String args[]) throws ParseException,IOException {
+    
+ 	Lovelace analisadorSintatico = new Lovelace(new FileInputStream(args[0]));
+  analisadorSintatico.Lovelace();
+  }
+
+}
+
+PARSER_END(Lovelace)
+
+SKIP :
+{
+  " "
+| "\t"
+| "\n"
+| "\r"
+}
+
+TOKEN :
+{
+  <MAIN: "main">
+| <LET: "let">
+| <APAR: "(">
+| <FPAR: ")">  
+| <BEGIN: "begin">
+| <END: "end">
+| <TIPO: "Bool" | "Float" | "Void">
+| <PONTVIR: ";">
+| <VIRG: ",">
+| <ATRIB: ":=">
+| <IF: "if">
+| <WHILE: "while">
+| <READ: "read">
+| <RET: "return">
+| <PRINT: "print">
+| <SOMA: "+">
+| <SUB: "-">
+| <MULT: "*">
+| <DIV: "/">
+| <AND: "&&">
+| <OR: "||">
+| <MENOR: "<">
+| <MAIOR: ">">
+| <IGUAL: "==">
+| <FUNC: "def">
+| <TRUE: "true">
+| <FALSE: "false">
+
+}
+
+TOKEN :
+{
+  <NUM : (["0"-"9"])+ ("." (["0"-"9"])*)?>
+ | < ID: ["a"-"z","A"-"Z"] ( ["a"-"z","A"-"Z","0"-"9"])* ("_"(["a"-"z","A"-"Z","0"-"9"])+)*>
+
+}
+
+void Lovelace () :
+{}
+{
+  //LOVELACE -> MAIN FUNC?
+  Main() (Func())? <EOF> 
+}
+
+void Main() :
+{}
+{
+  //MAIN -> "main" "(" ")" "begin" VARDECL SEQCOMANDOS "end"
+  <MAIN> <APAR> <FPAR> <BEGIN> VarDecl() SeqComandos() <END> 
+}
+
+void VarDecl() :
+{} 
+{
+  //VARDECL -> VARDECL "let" TIPO TOKEN_id ";" | vazio
+  // Recursão a Esquerda
+  VarL()
+}
+
+void VarL() :
+{}
+{
+  (<LET> Tipo() TokenId() <PONTVIR> VarL())?
+}
+
+void Tipo() :
+{}
+{
+  <TIPO>
+}
+
+void TokenId() :
+{}
+{
+  <ID>
+}
+
+void TokenNumLiteral():
+{}
+{
+  <NUM>
+}
+  
+void SeqComandos() :
+{}
+{
+  //SEQCOMANDOS -> SEQCOMANDOS COMANDO | vazio
+  //Recursão a Esquerda
+  SeqComandosL()
+}
+
+void SeqComandosL() :
+{}
+{
+  (Comando() SeqComandosL())?
+}
+
+void Comando() : 
+{}
+{
+  /*COMANDO -> TOKEN_id ":=" EXP ";"
+    | TOKEN_id "(" LISTAEXP? ")" ";"
+    | "if" EXP "begin" SEQCOMANDOS "end" ";"
+    | "while" EXP "begin" SEQCOMANDOS "end" ";"
+    | TOKEN_id ":=" "read" "(" ")" ";"
+    | "return" EXP ";"
+    | "print" EXP ";"*/
+  //Alternativas que começam com o mesmo símbolo
+  
+  TokenId() ComandoL()
+  | <IF> Exp() <BEGIN> SeqComandos() <END> <PONTVIR>
+  | <WHILE> Exp() <BEGIN> SeqComandos() <END> <PONTVIR>
+  | <RET> Exp() <PONTVIR>
+  | <PRINT> Exp() <PONTVIR>
+}
+
+void ComandoL() :
+{}
+{
+  //Alternativas que começam com o mesmo símbolo
+
+  <ATRIB> ComandoL2()
+  | <APAR> (ListaExp())? <FPAR> <PONTVIR>
+}
+
+void ComandoL2() :
+{}
+{
+  Exp() <PONTVIR>
+  | <READ> <APAR> <FPAR> <PONTVIR>
+}
+
+void Exp() :
+{}
+{
+  //EXP -> "(" EXP OP EXP ")" | FATOR
+
+  <APAR> Exp() Op() Exp() <FPAR>
+  | Fator()
+}
+
+void Fator() : 
+{}
+{
+  /*FATOR -> TOKEN_id | TOKEN_id "(" LISTAEXP? ")"
+  | TOKEN_numliteral | "true" | "false"*/
+  //Alternativas que começam com o mesmo símbolo
+
+  TokenId() FatorL()
+  | TokenNumLiteral()
+  | <TRUE>
+  | <FALSE>
+}
+
+void FatorL() :
+{}
+{
+  (<APAR> (ListaExp())? <FPAR>)? 
+}
+
+void Op():
+{}
+{
+  //OP -> "+" | "-" | "*" | "/" | "&&" | "||" | "<" | ">" | "=="
+
+  <SOMA>
+  | <SUB>
+  | <MULT>
+  | <DIV>
+  | <AND>
+  | <OR>
+  | <MENOR>
+  | <MAIOR>
+  | <IGUAL>
+}
+
+void ListaExp() :
+{}
+{
+  //LISTAEXP -> EXP | LISTAEXP "," EXP
+  //Recursão à Esquerda
+
+  Exp() ListaExpL()
+}
+
+void ListaExpL() :
+{}
+{
+  (<VIRG> Exp() ListaExpL())?
+}
+
+void Func() :
+{}
+{
+  /*FUNC -> FUNC "def" TIPO TOKEN_id "(" LISTAARG? ")" "begin" VARDECL SEQCOMANDOS "end"
+  | "def" TIPO TOKEN_id "(" LISTAARG? ")" "begin" VARDECL SEQCOMANDOS "end"*/
+  //Recursão à Esquerda
+
+  <FUNC> Tipo() TokenId() <APAR> (ListaArg())? <FPAR> <BEGIN> VarDecl() SeqComandos() <END> FuncL()
+}
+
+void FuncL() :
+{}
+{
+  (<FUNC> Tipo() TokenId() <APAR> (ListaArg())? <FPAR> <BEGIN> VarDecl() SeqComandos() <END> FuncL())?
+}
+  
+void ListaArg():
+{}
+{
+  //LISTAARG -> TIPO TOKEN_id | LISTAARG "," TIPO TOKEN_id
+  //Recursão à Esquerda
+
+  Tipo() TokenId() ListaArgL()
+}
+
+void ListaArgL() :
+{}
+{
+  (<VIRG> Tipo() TokenId() ListaArgL())?
+}

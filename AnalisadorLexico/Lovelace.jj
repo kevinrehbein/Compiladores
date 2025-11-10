@@ -1,0 +1,98 @@
+PARSER_BEGIN(Lovelace)
+import java.io.*;
+public class Lovelace {
+
+  public static void main(String args[]) throws ParseException,IOException {
+    
+ 	Lovelace analisadorLexico = new Lovelace(new FileInputStream(args[0]));
+  analisadorLexico.Lovelace();
+  }
+
+}
+
+PARSER_END(Lovelace)
+
+SKIP :
+{
+  " "
+| "\t"
+| "\n"
+| "\r"
+}
+
+TOKEN :
+{
+  <MAIN: "main">
+| <LET: "let">
+| <APAR: "(">
+| <FPAR: ")">  
+| <BEGIN: "begin">
+| <END: "end">
+| <TIPO: "Bool" | "Float" | "Void">
+| <PONTVIR: ";">
+| <VIRG: ",">
+| <ATRIB: ":=">
+| <IF: "if">
+| <WHILE: "while">
+| <READ: "read">
+| <RET: "return">
+| <PRINT: "print">
+| <SOMA: "+">
+| <SUB: "-">
+| <MULT: "*">
+| <DIV: "/">
+| <AND: "&&">
+| <OR: "||">
+| <MENOR: "<">
+| <MAIOR: ">">
+| <IGUAL: "==">
+| <FUNC: "def">
+| <TRUE: "true">
+| <FALSE: "false">
+
+}
+
+TOKEN :
+{
+  <NUM : (["0"-"9"])+ ("." (["0"-"9"])*)?>
+ | < ID: ["a"-"z","A"-"Z"] ( ["a"-"z","A"-"Z","0"-"9"])* ("_"(["a"-"z","A"-"Z","0"-"9"])+)*>
+
+}
+
+void Lovelace () :
+{Token t;}
+{
+(
+  <MAIN> { System.out.println("Palavra reservada: main");}
+| <LET> { System.out.println("Palavra reservada: let");}
+| <BEGIN> { System.out.println("Palavra reservada: begin");}
+| <FPAR> { System.out.println("Fecha parênteses: )");}
+| <APAR> { System.out.println("Abre parênteses: (");}
+| <END>  { System.out.println("Palavra reservada: end");}  
+| t=<NUM> { System.out.println("Número: "+ t.image);}
+| t=<ID> { System.out.println("Identificador: "+ t.image);}
+| t=<TIPO> { System.out.println("Tipo: "+ t.image);}
+| <PONTVIR> { System.out.println("Ponto e virgula: ;");}
+| <VIRG> { System.out.println("Virgula: ,");}
+| <ATRIB> { System.out.println("Atribuicao: :=");}
+| <IF> { System.out.println("Palavra reservada: if");}
+| <WHILE> { System.out.println("Palavra reservada: while");}
+| <READ> { System.out.println("Palavra reservada: read");}
+| <RET> { System.out.println("Palavra reservada: return");}
+| <PRINT> { System.out.println("Palavra reservada: print");}
+| <SOMA> { System.out.println("Operador soma: +");}
+| <SUB> { System.out.println("Operador subtracao: -");}
+| <MULT> { System.out.println("Operador multiplicacao: *");}
+| <DIV> { System.out.println("Operador divisao: /");}
+| <AND> { System.out.println("Operador AND: &&");}
+| <OR> { System.out.println("Operador OR: ||");}
+| <MENOR> { System.out.println("Operador menor que: <");}
+| <MAIOR> { System.out.println("Operador maior que: >");}
+| <IGUAL> { System.out.println("Operador igual a: ==");}
+| <FUNC> { System.out.println("Palavra reservada: def");}
+| <TRUE> { System.out.println("Palavra reservada: true");}
+| <FALSE> { System.out.println("Palavra reservada: false");}
+)*
+<EOF>
+
+}
